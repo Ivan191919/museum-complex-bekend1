@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  role      String   @default("admin") // admin, viewer
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Floor {
+  id          Int      @id @default(autoincrement())
+  number      Int      @unique // 1, 2, 3
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  halls       Hall[]
+}
+
+model Hall {
+  id           Int          @id @default(autoincrement())
+  name         String
+  description  String?
+  floorId      Int
+  floor        Floor        @relation(fields: [floorId], references: [id])
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  exhibitions  Exhibition[]
+}
+
+model Exhibition {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  hallId      Int
+  hall        Hall      @relation(fields: [hallId], references: [id])
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  exhibits    Exhibit[]
+}
+
+enum ExhibitStatus {
+  ON_DISPLAY    // На экспозиции
+  IN_STORAGE    // В запаснике
+  RESTORATION   // На реставрации
+  ON_LOAN       // В другом музее (на выставке)
+}
+
+model Exhibit {
+  id            Int           @id @default(autoincrement())
+  name          String
+  description   String
+  year          String?       // Год создания
+  origin        String?       // Происхождение
+  material      String?       // Материал
+  dimensions    String?       // Размеры
+  status        ExhibitStatus @default(ON_DISPLAY)
+  exhibitionId  Int?
+  exhibition    Exhibition?   @relation(fields: [exhibitionId], references: [id])
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  photos        Photo[]
+  restorations  Restoration[]
+  loans         Loan[]
+}
+
+model Photo {
+  id        Int      @id @default(autoincrement())
+  url       String
+  caption   String?
+  exhibitId Int
+  exhibit   Exhibit  @relation(fields: [exhibitId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Restoration {
+  id          Int      @id @default(autoincrement())
+  reason      String
+  startDate   DateTime
+  endDate     DateTime?
+  cost        Float?
+  notes       String?
+  exhibitId   Int
+  exhibit     Exhibit  @relation(fields: [exhibitId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Loan {
+  id            Int      @id @default(autoincrement())
+  museumName    String
+  contactPerson String?
+  startDate     DateTime
+  endDate       DateTime?
+  notes         String?
+  exhibitId     Int
+  exhibit       Exhibit  @relation(fields: [exhibitId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
