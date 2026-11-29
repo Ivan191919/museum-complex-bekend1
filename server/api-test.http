@@ -1,0 +1,227 @@
+### ============================================
+### Музейный комплекс - API тестирование
+### ============================================
+### Для использования в VS Code с расширением REST Client
+### Или скопируйте запросы в Postman/Insomnia
+
+### ---------- АУТЕНТИФИКАЦИЯ ----------
+
+### Регистрация нового пользователя
+POST http://localhost:4000/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "testadmin",
+  "password": "test123",
+  "role": "admin"
+}
+
+### Вход в систему (Админ)
+POST http://localhost:4000/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+> {%
+    client.global.set("auth_token", response.body.data.token);
+%}
+
+### Получить профиль
+GET http://localhost:4000/api/auth/profile
+Authorization: Bearer {{auth_token}}
+
+### ---------- ЭТАЖИ ----------
+
+### Получить все этажи
+GET http://localhost:4000/api/floors
+
+### Получить этаж по ID
+GET http://localhost:4000/api/floors/1
+
+### Создать этаж (Admin)
+POST http://localhost:4000/api/floors
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "number": 4,
+  "name": "Четвёртый этаж",
+  "description": "Новый этаж для расширенной экспозиции"
+}
+
+### ---------- ЗАЛЫ ----------
+
+### Получить все залы
+GET http://localhost:4000/api/halls
+
+### Получить залы на 1 этаже
+GET http://localhost:4000/api/halls?floorId=1
+
+### Получить зал по ID
+GET http://localhost:4000/api/halls/1
+
+### Создать зал (Admin)
+POST http://localhost:4000/api/halls
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "name": "Зал нумизматики",
+  "description": "Коллекция монет и медалей",
+  "floorId": 1
+}
+
+### ---------- ЭКСПОЗИЦИИ ----------
+
+### Получить все экспозиции
+GET http://localhost:4000/api/exhibitions
+
+### Получить экспозиции в зале
+GET http://localhost:4000/api/exhibitions?hallId=1
+
+### Получить экспозицию по ID
+GET http://localhost:4000/api/exhibitions/1
+
+### Создать экспозицию (Admin)
+POST http://localhost:4000/api/exhibitions
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "name": "Новая экспозиция",
+  "description": "Описание новой экспозиции",
+  "hallId": 1,
+  "startDate": "2024-06-01"
+}
+
+### ---------- ЭКСПОНАТЫ ----------
+
+### Получить все экспонаты
+GET http://localhost:4000/api/exhibits
+
+### Поиск экспонатов
+GET http://localhost:4000/api/exhibits?search=амфора
+
+### Экспонаты по статусу
+GET http://localhost:4000/api/exhibits?status=ON_DISPLAY
+
+### Получить экспонат по ID
+GET http://localhost:4000/api/exhibits/1
+
+### Статистика
+GET http://localhost:4000/api/exhibits/statistics
+
+### Создать экспонат (Admin)
+POST http://localhost:4000/api/exhibits
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "name": "Новый экспонат",
+  "description": "Подробное описание нового экспоната",
+  "year": "XIX век",
+  "origin": "Россия",
+  "material": "Бронза",
+  "dimensions": "30 x 20 x 15 см",
+  "exhibitionId": 1
+}
+
+### Обновить экспонат (Admin)
+PUT http://localhost:4000/api/exhibits/1
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "name": "Обновлённое название",
+  "description": "Обновлённое описание"
+}
+
+### ---------- УПРАВЛЕНИЕ СТАТУСАМИ ----------
+
+### Отправить на реставрацию (Admin)
+POST http://localhost:4000/api/exhibits/1/restoration
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "reason": "Повреждение красочного слоя",
+  "cost": 75000,
+  "notes": "Срочная реставрация"
+}
+
+### Отправить в запасник (Admin)
+POST http://localhost:4000/api/exhibits/1/storage
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+### Отправить на выставку в другой музей (Admin)
+POST http://localhost:4000/api/exhibits/1/loan
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "museumName": "Эрмитаж",
+  "contactPerson": "Петров А.С.",
+  "endDate": "2024-12-31",
+  "notes": "Временная выставка"
+}
+
+### Вернуть на экспозицию (Admin)
+POST http://localhost:4000/api/exhibits/1/return
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "exhibitionId": 1
+}
+
+### ---------- ФОТОГРАФИИ ----------
+
+### Получить фото экспоната
+GET http://localhost:4000/api/photos/exhibit/1
+
+### Загрузить фото (Admin) - используется multipart/form-data
+# POST http://localhost:4000/api/photos/exhibit/1
+# Content-Type: multipart/form-data
+# Authorization: Bearer {{auth_token}}
+# photo: < путь к файлу
+
+### ---------- РЕСТАВРАЦИИ ----------
+
+### Получить все записи о реставрации (Admin)
+GET http://localhost:4000/api/restorations
+Authorization: Bearer {{auth_token}}
+
+### Завершить реставрацию (Admin)
+PUT http://localhost:4000/api/restorations/1
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "endDate": "2024-08-15",
+  "notes": "Реставрация завершена успешно"
+}
+
+### ---------- ВЫВОЗ В ДРУГИЕ МУЗЕИ ----------
+
+### Получить все записи о вывозе (Admin)
+GET http://localhost:4000/api/loans
+Authorization: Bearer {{auth_token}}
+
+### Завершить вывоз (Admin)
+PUT http://localhost:4000/api/loans/1
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "endDate": "2024-09-30"
+}
+
+### ---------- УДАЛЕНИЕ ----------
+
+### Удалить экспонат (Admin)
+DELETE http://localhost:4000/api/exhibits/6
+Authorization: Bearer {{auth_token}}

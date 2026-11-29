@@ -1,0 +1,24 @@
+# Server
+server/uploads/*
+!server/uploads/.gitkeep
+server/prisma/dev.db
+server/prisma/dev.db-journal
+server/dist/
+
+# Environment
+.env
+.env.local
+
+# Dependencies
+node_modules/
+
+# Build
+dist/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
